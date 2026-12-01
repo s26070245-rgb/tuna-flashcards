@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renee's Periodic Lab: Elements 1–10</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk for scientific headers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom 3D Card Flip & Science Lab Animations */
+        body {
+            background-color: #f0f4f8;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        .card-transition {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        /* Pop & Bounce animations for gameplay feedback */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+        }
+
+        .animate-pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+
+        /* Custom scrollbar for sleek card interiors */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navigation & Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand / Personalized Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-md">
+                    <!-- Flask SVG Icon -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-4 0v5.172a2 2 0 01-.586 1.414l-4.828 4.828A2 2 0 005 15.828V18a3 3 0 003 3h8a3 3 0 003-3v-2.172a2 2 0 00-.586-1.414l-4.828-4.828A2 2 0 0113 8.172V3" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 15h12" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 tracking-tight">Renee's Periodic Lab</h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 text-xs font-semibold bg-indigo-100 text-indigo-700 rounded-full">HK Year 9 Science</span>
+                    </div>
+                    <p class="text-xs text-slate-500">Elements 1–10 Revision & Card Arena</p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Progress Pill & Sound Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="mastery-badge" class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-1.5 rounded-full text-xs font-semibold">
+                    <span>⭐ Mastered:</span>
+                    <span id="header-mastered-count">0/10</span>
+                </div>
+
+                <button id="sound-toggle" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 text-xs font-medium" title="Toggle Sound Effects">
+                    <span id="sound-icon">🔊</span>
+                    <span class="hidden md:inline" id="sound-label">Sound On</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mode Selector Tabs -->
+        <div class="max-w-6xl mx-auto px-4 pb-2 pt-1 overflow-x-auto no-scrollbar">
+            <nav class="flex gap-2 min-w-max" aria-label="Game Modes">
+                <button onclick="switchMode('flashcards')" id="tab-flashcards" class="mode-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm">
+                    <span>🗂️</span> Flashcard Deck
+                </button>
+                <button onclick="switchMode('memory')" id="tab-memory" class="mode-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <span>🧩</span> Memory Match
+                </button>
+                <button onclick="switchMode('battle')" id="tab-battle" class="mode-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <span>⚔️</span> ChemClash Battle
+                </button>
+                <button onclick="switchMode('quiz')" id="tab-quiz" class="mode-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <span>🎯</span> Clue Challenge
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Family Color Legend Bar -->
+    <div class="bg-white/70 border-b border-slate-200/80 py-2 px-4">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-slate-500 uppercase tracking-wider text-[11px]">Element Families:</span>
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 font-medium border border-sky-200">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span> Reactive Non-metals
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-medium border border-purple-200">
+                    <span class="w-2 h-2 rounded-full bg-purple-500"></span> Noble Gases
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-medium border border-rose-200">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span> Alkali Metals
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium border border-amber-200">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span> Alkaline Earth Metals
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 font-medium border border-teal-200">
+                    <span class="w-2 h-2 rounded-full bg-teal-500"></span> Metalloids
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- =========================================================
+             MODE 1: FLASHCARD DECK (STUDY & REVISE)
+        ========================================================== -->
+        <section id="view-flashcards" class="mode-view animate-pop-in">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-slate-900">Study & Revise Deck</h2>
+                    <p class="text-sm text-slate-600">Tap any card to flip between atomic symbol and HK Year 9 exam details!</p>
+                </div>
+
+                <!-- View & Filter Controls -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="bg-white p-1 rounded-xl border border-slate-200 flex gap-1 shadow-sm">
+                        <button onclick="setFlashcardLayout('focus')" id="fc-layout-focus" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-100 text-indigo-700 transition">Single Focus</button>
+                        <button onclick="setFlashcardLayout('grid')" id="fc-layout-grid" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">All 10 Cards</button>
+                    </div>
+                    <button onclick="filterFlashcards('all')" id="fc-filter-all" class="fc-filter px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition">All (10)</button>
+                    <button onclick="filterFlashcards('practice')" id="fc-filter-practice" class="fc-filter px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">Need Practice (<span id="practice-count">10</span>)</button>
+                    <button onclick="filterFlashcards('mastered')" id="fc-filter-mastered" class="fc-filter px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">Mastered (<span id="mastered-count">0</span>)</button>
+                </div>
+            </div>
+
+            <!-- Single Card Focus View -->
+            <div id="flashcard-focus-container" class="flex flex-col items-center">
+                <div class="w-full max-w-md perspective-1000 my-2">
+                    <div id="focus-card-inner" onclick="flipFocusCard()" class="relative w-full h-[430px] cursor-pointer transform-style-3d card-transition rounded-3xl shadow-xl">
+                        <!-- Front injected via JS -->
+                        <div id="focus-card-front" class="absolute inset-0 backface-hidden rounded-3xl p-6 flex flex-col justify-between border-2 bg-white"></div>
+                        <!-- Back injected via JS -->
+                        <div id="focus-card-back" class="absolute inset-0 backface-hidden rotate-y-180 rounded-3xl p-6 flex flex-col justify-between border-2 bg-white overflow-y-auto no-scrollbar"></div>
+                    </div>
+                </div>
+
+                <!-- Navigation & Mastery Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3 mt-5 w-full max-w-md">
+                    <button onclick="prevFocusCard()" class="p-3 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 shadow-sm font-semibold text-sm flex items-center gap-1 transition active:scale-95">
+                        ← Prev
+                    </button>
+
+                    <button id="focus-master-btn" onclick="toggleMasterCurrentFocus()" class="flex-1 py-3 px-4 rounded-2xl font-bold text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white">
+                        <span>✓ Mark as Mastered</span>
+                    </button>
+
+                    <button onclick="nextFocusCard()" class="p-3 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 shadow-sm font-semibold text-sm flex items-center gap-1 transition active:scale-95">
+                        Next →
+                    </button>
+                </div>
+
+                <!-- Quick Element Jump Dots -->
+                <div id="focus-dots" class="flex flex-wrap justify-center gap-2 mt-5"></div>
+            </div>
+
+            <!-- All 10 Grid View -->
+            <div id="flashcard-grid-container" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+                <!-- Cards injected via JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MODE 2: MEMORY MATCH GAME
+        ========================================================== -->
+        <section id="view-memory" class="mode-view hidden animate-pop-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-slate-900">Periodic Memory Match</h2>
+                    <p class="text-xs sm:text-sm text-slate-600">Match each <strong>Element Symbol</strong> card with its <strong>Property & Electronic Arrangement</strong> card!</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Difficulty / Pair Count Selector -->
+                    <select id="memory-pairs-select" onchange="initMemoryGame()" class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none">
+                        <option value="6">6 Pairs (12 Cards - Warmup)</option>
+                        <option value="8" selected>8 Pairs (16 Cards - Standard)</option>
+                        <option value="10">10 Pairs (20 Cards - All Elements!)</option>
+                    </select>
+
+                    <div class="flex items-center gap-3 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+                        <span class="text-indigo-600">⏱️ <span id="memory-timer">00:00</span></span>
+                        <span class="text-slate-300">|</span>
+                        <span class="text-amber-600">🔄 Moves: <span id="memory-moves">0</span></span>
+                        <span class="text-slate-300">|</span>
+                        <span class="text-emerald-600">✅ <span id="memory-matches">0/8</span></span>
+                    </div>
+
+                    <button onclick="initMemoryGame()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+                        New Game
+                    </button>
+                </div>
+            </div>
+
+            <!-- Memory Card Grid -->
+            <div id="memory-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
+                <!-- Memory cards injected via JS -->
+            </div>
+
+            <!-- Memory Win Banner -->
+            <div id="memory-win-banner" class="hidden mt-6 max-w-lg mx-auto bg-gradient-to-r from-emerald-500 to-teal-600 text-white p-6 rounded-3xl shadow-xl text-center animate-pop-in">
+                <div class="text-4xl mb-2">🎉🧪</div>
+                <h3 class="font-display text-2xl font-bold mb-1">Awesome Job, Renee!</h3>
+                <p id="memory-win-stats" class="text-emerald-50 text-sm mb-4">You matched all pairs in 0 moves and 00:00!</p>
+                <button onclick="initMemoryGame()" class="px-6 py-2.5 bg-white text-emerald-700 font-bold rounded-xl shadow hover:bg-emerald-50 transition">
+                    Play Again
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MODE 3: ELEMENT BATTLE / TOP TRUMPS ("CHEMCLASH")
+        ========================================================== -->
+        <section id="view-battle" class="mode-view hidden animate-pop-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-display text-xl font-bold text-slate-900">ChemClash: Top Trumps Battle</h2>
+                        <span class="px-2 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-800 rounded-full">1v1 vs Lab Bot</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600">Pick a stat on your card where you think your element beats the AI Lab Bot's card! Higher value wins both cards.</p>
+                </div>
+                <button onclick="initBattleGame()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition self-start sm:self-center">
+                    Restart Match
+                </button>
+            </div>
+
+            <!-- Scoreboard Bar -->
+            <div class="max-w-4xl mx-auto grid grid-cols-3 items-center bg-white rounded-2xl p-3 mb-6 border border-slate-200 shadow-sm text-center">
+                <div class="flex flex-col items-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Renee's Deck</span>
+                    <span id="battle-player-count" class="font-display text-2xl font-extrabold text-slate-900">5</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span id="battle-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                        Your Turn: Pick a Stat!
+                    </span>
+                    <span id="battle-tie-pot" class="text-[11px] text-slate-400 mt-1 hidden">Tie Pot: 0 cards</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-600">AI Lab Bot</span>
+                    <span id="battle-bot-count" class="font-display text-2xl font-extrabold text-slate-900">5</span>
+                </div>
+            </div>
+
+            <!-- Arena Stage -->
+            <div id="battle-arena" class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                <!-- Player Card Slot -->
+                <div class="flex flex-col">
+                    <div class="text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2 flex items-center justify-between">
+                        <span>🧑‍🔬 Renee's Active Card</span>
+                        <span class="text-slate-400 font-normal">Tap a stat row to challenge</span>
+                    </div>
+                    <div id="battle-player-card" class="flex-1">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Bot Card Slot -->
+                <div class="flex flex-col">
+                    <div class="text-xs font-bold text-rose-600 uppercase tracking-wider mb-2 flex items-center justify-between">
+                        <span>🤖 Lab Bot's Card</span>
+                        <span id="battle-bot-hint" class="text-slate-400 font-normal">Hidden until you choose</span>
+                    </div>
+                    <div id="battle-bot-card" class="flex-1">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Round Result & Next Action Bar -->
+            <div id="battle-result-bar" class="hidden max-w-2xl mx-auto mt-6 bg-white border-2 border-indigo-200 rounded-2xl p-4 shadow-lg text-center animate-pop-in">
+                <p id="battle-result-text" class="font-bold text-base sm:text-lg text-slate-900 mb-3">You won the round!</p>
+                <button id="battle-next-btn" onclick="nextBattleRound()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">
+                    Next Round →
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MODE 4: QUICK QUIZ / CLUE CHALLENGE
+        ========================================================== -->
+        <section id="view-quiz" class="mode-view hidden animate-pop-in">
+            <div class="max-w-3xl mx-auto">
+                <!-- Quiz Header Stats -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-6">
+                    <div>
+                        <h2 class="font-display text-xl font-bold text-slate-900">Mystery Clue Challenge</h2>
+                        <p class="text-xs text-slate-500">Identify the element from HK Science clues & electronic arrangements!</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-xs font-bold text-amber-700">
+                            🔥 Streak: <span id="quiz-streak">0</span>
+                        </div>
+                        <div class="bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs font-bold text-indigo-700">
+                            🏆 Score: <span id="quiz-score">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mystery Clue Card -->
+                <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden mb-6 border border-indigo-500/30">
+                    <div class="absolute -right-8 -top-8 w-36 h-36 bg-indigo-500/20 rounded-full blur-2xl"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between mb-3">
+                            <span id="quiz-category-tag" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+                                Electronic Arrangement
+                            </span>
+                            <span class="text-xs text-slate-400 font-medium">Question <span id="quiz-q-num">1</span></span>
+                        </div>
+                        <h3 id="quiz-clue-text" class="font-display text-xl sm:text-2xl font-bold leading-snug text-white">
+                            "My atoms have an electronic arrangement of 2, 6."
+                        </h3>
+                    </div>
+                </div>
+
+                <!-- 4 Element Card Options -->
+                <div id="quiz-options-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                    <!-- Option cards injected via JS -->
+                </div>
+
+                <!-- Instant Explanation & Next Button -->
+                <div id="quiz-feedback-box" class="hidden rounded-2xl p-5 border-2 animate-pop-in">
+                    <div class="flex items-start gap-3">
+                        <div id="quiz-feedback-icon" class="text-2xl">✅</div>
+                        <div class="flex-1">
+                            <h4 id="quiz-feedback-title" class="font-bold text-base mb-1">Spot on, Renee!</h4>
+                            <p id="quiz-feedback-explanation" class="text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow transition">
+                            Next Clue →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-8">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Tailored for <strong>Renee</strong> • Hong Kong Junior Secondary Science (Form 3 / Year 9) Periodic Table Revision</p>
+            <p>Tip: Remember 1st shell holds max <strong>2</strong> electrons, 2nd shell holds max <strong>8</strong> electrons!</p>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         JAVASCRIPT APPLICATION LOGIC & DATA
+    ========================================================== -->
+    <script>
+        /**
+         * Complete Dataset for the First 10 Elements of the Periodic Table
+         * Aligned with Hong Kong Junior Secondary Science (Year 9 / S3) Curriculum:
+         * - Atomic number (Z)
+         * - Relative atomic mass (rounded to standard HK school values)
+         * - Electronic arrangement (e.g., "2, 8" for Neon)
+         * - Boiling point (°C) & Valence Electrons for ChemClash Top Trumps
+         */
+        const ELEMENTS = [
+            {
+                number: 1,
+                symbol: "H",
+                name: "Hydrogen",
+                mass: 1.0,
+                arrangement: "1",
+                family: "Reactive Non-metal",
+                familyKey: "nonmetal",
+                classification: "Non-metal",
+                state: "Gas",
+                boilingPoint: -253,
+                valenceElectrons: 1,
+                uses: "Rocket fuel, making ammonia fertilizers, and clean fuel cells.",
+                funFact: "The lightest and most abundant element in the universe—making up ~75% of all normal matter!"
+            },
+            {
+                number: 2,
+                symbol: "He",
+                name: "Helium",
+                mass: 4.0,
+                arrangement: "2",
+                family: "Noble Gas",
+                familyKey: "noble",
+                classification: "Non-metal",
+                state: "Gas",
+                boilingPoint: -269,
+                valenceElectrons: 2,
+                uses: "Filling party balloons & airships (lighter than air and non-flammable!), cooling MRI scanners.",
+                funFact: "Its outermost shell is completely full with 2 electrons (duplet structure), so it is super unreactive!"
+            },
+            {
+                number: 3,
+                symbol: "Li",
+                name: "Lithium",
+                mass: 6.9,
+                arrangement: "2, 1",
+                family: "Alkali Metal",
+                familyKey: "alkali",
+                classification: "Metal",
+                state: "Solid",
+                boilingPoint: 1342,
+                valenceElectrons: 1,
+                uses: "Rechargeable lithium-ion batteries in smartphones, laptops, and electric vehicles.",
+                funFact: "So soft you can cut it with a butter knife, and so light it floats on water while fizzing!"
+            },
+            {
+                number: 4,
+                symbol: "Be",
+                name: "Beryllium",
+                mass: 9.0,
+                arrangement: "2, 2",
+                family: "Alkaline Earth Metal",
+                familyKey: "alkaline",
+                classification: "Metal",
+                state: "Solid",
+                boilingPoint: 2469,
+                valenceElectrons: 2,
+                uses: "Lightweight aerospace alloys (satellites & aircraft) and X-ray machine windows.",
+                funFact: "Emeralds and aquamarines get their gorgeous crystal structure from Beryllium!"
+            },
+            {
+                number: 5,
+                symbol: "B",
+                name: "Boron",
+                mass: 10.8,
+                arrangement: "2, 3",
+                family: "Metalloid",
+                familyKey: "metalloid",
+                classification: "Metalloid (Semi-metal)",
+                state: "Solid",
+                boilingPoint: 3927,
+                valenceElectrons: 3,
+                uses: "Heat-resistant borosilicate lab glassware (like Pyrex beakers!) and fiberglass.",
+                funFact: "As a metalloid, Boron has properties in between metals and non-metals!"
+            },
+            {
+                number: 6,
+                symbol: "C",
+                name: "Carbon",
+                mass: 12.0,
+                arrangement: "2, 4",
+                family: "Reactive Non-metal",
+                familyKey: "nonmetal",
+                classification: "Non-metal",
+                state: "Solid",
+                boilingPoint: 4827,
+                valenceElectrons: 4,
+                uses: "Pencil lead (graphite), jewellery & cutting tools (diamond), and the backbone of all living things.",
+                funFact: "Graphite conducts electricity even though Carbon is a non-metal—a classic HK exam question!"
+            },
+            {
+                number: 7,
+                symbol: "N",
+                name: "Nitrogen",
+                mass: 14.0,
+                arrangement: "2, 5",
+                family: "Reactive Non-metal",
+                familyKey: "nonmetal",
+                classification: "Non-metal",
+                state: "Gas",
+                boilingPoint: -196,
+                valenceElectrons: 5,
+                uses: "Makes up 78% of Earth's air; used in food packaging (crisp bags!) to keep food fresh and in liquid nitrogen freezing.",
+                funFact: "Nitrogen gas is very unreactive at room temperature because two N atoms share a strong triple bond."
+            },
+            {
+                number: 8,
+                symbol: "O",
+                name: "Oxygen",
+                mass: 16.0,
+                arrangement: "2, 6",
+                family: "Reactive Non-metal",
+                familyKey: "nonmetal",
+                classification: "Non-metal",
+                state: "Gas",
+                boilingPoint: -183,
+                valenceElectrons: 6,
+                uses: "Essential for respiration in living organisms, hospital oxygen tanks, and burning/combustion.",
+                funFact: "Makes up about 21% of Earth's atmosphere—and relights a glowing wooden splint in lab tests!"
+            },
+            {
+                number: 9,
+                symbol: "F",
+                name: "Fluorine",
+                mass: 19.0,
+                arrangement: "2, 7",
+                family: "Reactive Non-metal",
+                familyKey: "nonmetal",
+                classification: "Non-metal (Halogen)",
+                state: "Gas",
+                boilingPoint: -188,
+                valenceElectrons: 7,
+                uses: "Fluoride compounds in toothpaste to prevent tooth decay, and non-stick Teflon coatings.",
+                funFact: "Needs just 1 more electron to achieve a stable octet (2, 8), making it the most reactive non-metal!"
+            },
+            {
+                number: 10,
+                symbol: "Ne",
+                name: "Neon",
+                mass: 20.2,
+                arrangement: "2, 8",
+                family: "Noble Gas",
+                familyKey: "noble",
+                classification: "Non-metal",
+                state: "Gas",
+                boilingPoint: -246,
+                valenceElectrons: 8,
+                uses: "Bright glowing red-orange advertising signs (iconic in Hong Kong!) and high-voltage indicators.",
+                funFact: "Has a full outer shell of 8 electrons (octet structure), so it exists as single atoms (monatomic)."
+            }
+        ];
+
+        /**
+         * Family Styling Helper
+         */
+        const FAMILY_STYLES = {
+            nonmetal: {
+                bg: "bg-sky-50",
+                border: "border-sky-300",
+                badge: "bg-sky-100 text-sky-800 border-sky-200",
+                accent: "text-sky-600",
+                gradient: "from-sky-500 to-blue-600"
+            },
+            noble: {
+                bg: "bg-purple-50",
+                border: "border-purple-300",
+                badge: "bg-purple-100 text-purple-800 border-purple-200",
+                accent: "text-purple-600",
+                gradient: "from-purple-500 to-indigo-600"
+            },
+            alkali: {
+                bg: "bg-rose-50",
+                border: "border-rose-300",
+                badge: "bg-rose-100 text-rose-800 border-rose-200",
+                accent: "text-rose-600",
+                gradient: "from-rose-500 to-pink-600"
+            },
+            alkaline: {
+                bg: "bg-amber-50",
+                border: "border-amber-300",
+                badge: "bg-amber-100 text-amber-800 border-amber-200",
+                accent: "text-amber-600",
+                gradient: "from-amber-500 to-orange-600"
+            },
+            metalloid: {
+                bg: "bg-teal-50",
+                border: "border-teal-300",
+                badge: "bg-teal-100 text-teal-800 border-teal-200",
+                accent: "text-teal-600",
+                gradient: "from-teal-500 to-emerald-600"
+            }
+        };
+
+        /**
+         * Web Audio API Synthesizer for Clean Lab Sound Effects (No external URLs needed)
+         */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function playTone(freq, type = 'sine', duration = 0.15, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                // Ignore audio errors if blocked by browser autoplay policy
+            }
+        }
+
+        const SFX = {
+            flip: () => playTone(520, 'triangle', 0.09),
+            click: () => playTone(440, 'sine', 0.07),
+            success: () => {
+                playTone(523.25, 'sine', 0.14, 0);     // C5
+                playTone(659.25, 'sine', 0.14, 0.08);  // E5
+                playTone(783.99, 'sine', 0.22, 0.16);  // G5
+            },
+            error: () => {
+                playTone(260, 'sawtooth', 0.16, 0);
+                playTone(210, 'sawtooth', 0.22, 0.12);
+            },
+            win: () => {
+                playTone(523.25, 'triangle', 0.12, 0);
+                playTone(659.25, 'triangle', 0.12, 0.1);
+                playTone(783.99, 'triangle', 0.12, 0.2);
+                playTone(1046.50, 'triangle', 0.35, 0.3);
+            }
+        };
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = soundEnabled ? 'Sound On' : 'Muted';
+            if (soundEnabled) SFX.click();
+        }
+
+        /**
+         * Global App State & LocalStorage Persistence for Renee's Progress
+         */
+        let masteredSet = new Set();
+        try {
+            const saved = localStorage.getItem('renee_periodic_mastered');
+            if (saved) masteredSet = new Set(JSON.parse(saved));
+        } catch (e) {}
+
+        function saveMastery() {
+            try {
+                localStorage.setItem('renee_periodic_mastered', JSON.stringify([...masteredSet]));
+            } catch (e) {}
+            updateMasteryUI();
+        }
+
+        function updateMasteryUI() {
+            const mCount = masteredSet.size;
+            const pCount = ELEMENTS.length - mCount;
+            document.getElementById('header-mastered-count').textContent = `${mCount}/10`;
+            document.getElementById('mastered-count').textContent = mCount;
+            document.getElementById('practice-count').textContent = pCount;
+        }
+
+        /**
+         * Mode Switching Logic
+         */
+        function switchMode(mode) {
+            SFX.click();
+            document.querySelectorAll('.mode-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${mode}`).classList.remove('hidden');
+
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                tab.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+            });
+            const activeTab = document.getElementById(`tab-${mode}`);
+            activeTab.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+            activeTab.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+
+            if (mode === 'memory' && !memoryInitialized) initMemoryGame();
+            if (mode === 'battle' && !battleInitialized) initBattleGame();
+            if (mode === 'quiz' && !quizInitialized) initQuizGame();
+        }
+
+        /**
+         * Helper: Render Bohr Shell Visual Mini-Diagram (SVG)
+         * Shows inner shell (max 2) and outer shell (max 8) clearly for HK Science students!
+         */
+        function renderShellDiagram(number) {
+            const firstShell = Math.min(number, 2);
+            const secondShell = Math.max(0, number - 2);
+
+            let electronsSVG = '';
+            // First shell electrons (radius 14)
+            for (let i = 0; i < firstShell; i++) {
+                const angle = (i * Math.PI) - Math.PI / 2;
+                const cx = 32 + 14 * Math.cos(angle);
+                const cy = 32 + 14 * Math.sin(angle);
+                electronsSVG += `<circle cx="${cx}" cy="${cy}" r="2.6" fill="#4f46e5" />`;
+            }
+            // Second shell electrons (radius 24)
+            for (let i = 0; i < secondShell; i++) {
+                const angle = (i * (2 * Math.PI / secondShell)) - Math.PI / 2;
+                const cx = 32 + 24 * Math.cos(angle);
+                const cy = 32 + 24 * Math.sin(angle);
+                electronsSVG += `<circle cx="${cx}" cy="${cy}" r="2.6" fill="#0ea5e9" />`;
+            }
+
+            return `
+                <svg width="64" height="64" viewBox="0 0 64 64" class="shrink-0">
+                    <!-- Nucleus -->
+                    <circle cx="32" cy="32" r="6" fill="#1e293b" />
+                    <text x="32" y="34.5" text-anchor="middle" fill="white" font-size="6.5" font-weight="bold">${number}+</text>
+                    <!-- Shell 1 -->
+                    <circle cx="32" cy="32" r="14" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 1.5" />
+                    <!-- Shell 2 (if number > 2) -->
+                    ${number > 2 ? '<circle cx="32" cy="32" r="24" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 1.5" />' : ''}
+                    ${electronsSVG}
+                </svg>
+            `;
+        }
+
+        /* ========================================================================
+           1. FLASHCARD DECK LOGIC
+        ======================================================================== */
+        let flashcardLayout = 'focus'; // 'focus' or 'grid'
+        let flashcardFilter = 'all';   // 'all', 'practice', 'mastered'
+        let focusIndex = 0;
+        let focusFlipped = false;
+
+        function getFilteredElements() {
+            if (flashcardFilter === 'mastered') {
+                return ELEMENTS.filter(el => masteredSet.has(el.number));
+            }
+            if (flashcardFilter === 'practice') {
+                return ELEMENTS.filter(el => !masteredSet.has(el.number));
+            }
+            return ELEMENTS;
+        }
+
+        function setFlashcardLayout(layout) {
+            SFX.click();
+            flashcardLayout = layout;
+            const focusBtn = document.getElementById('fc-layout-focus');
+            const gridBtn = document.getElementById('fc-layout-grid');
+
+            if (layout === 'focus') {
+                focusBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-100 text-indigo-700 transition";
+                gridBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition";
+                document.getElementById('flashcard-focus-container').classList.remove('hidden');
+                document.getElementById('flashcard-grid-container').classList.add('hidden');
+                renderFocusCard();
+            } else {
+                gridBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-100 text-indigo-700 transition";
+                focusBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition";
+                document.getElementById('flashcard-focus-container').classList.add('hidden');
+                document.getElementById('flashcard-grid-container').classList.remove('hidden');
+                renderGridCards();
+            }
+        }
+
+        function filterFlashcards(filter) {
+            SFX.click();
+            flashcardFilter = filter;
+            focusIndex = 0;
+            focusFlipped = false;
+
+            document.querySelectorAll('.fc-filter').forEach(btn => {
+                btn.className = "fc-filter px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition";
+            });
+            document.getElementById(`fc-filter-${filter}`).className = "fc-filter px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition";
+
+            if (flashcardLayout === 'focus') renderFocusCard();
+            else renderGridCards();
+        }
+
+        function renderFocusCard() {
+            const list = getFilteredElements();
+            const frontEl = document.getElementById('focus-card-front');
+            const backEl = document.getElementById('focus-card-back');
+            const innerEl = document.getElementById('focus-card-inner');
+            const masterBtn = document.getElementById('focus-master-btn');
+
+            if (list.length === 0) {
+                innerEl.classList.remove('rotate-y-180');
+                frontEl.className = "absolute inset-0 backface-hidden rounded-3xl p-8 flex flex-col items-center justify-center text-center border-2 border-slate-200 bg-white";
+                frontEl.innerHTML = `
+                    <div class="text-5xl mb-3">🌟</div>
+                    <h3 class="font-display text-xl font-bold text-slate-800 mb-1">No cards in this filter!</h3>
+                    <p class="text-sm text-slate-500">Switch back to "All (10)" to keep reviewing.</p>
+                `;
+                backEl.innerHTML = frontEl.innerHTML;
+                document.getElementById('focus-dots').innerHTML = '';
+                return;
+            }
+
+            if (focusIndex >= list.length) focusIndex = 0;
+            if (focusIndex < 0) focusIndex = list.length - 1;
+
+            const el = list[focusIndex];
+            const style = FAMILY_STYLES[el.familyKey];
+            const isMastered = masteredSet.has(el.number);
+
+            if (focusFlipped) innerEl.classList.add('rotate-y-180');
+            else innerEl.classList.remove('rotate-y-180');
+
+            // Front Face
+            frontEl.className = `absolute inset-0 backface-hidden rounded-3xl p-6 flex flex-col justify-between border-2 ${style.border} ${style.bg}`;
+            frontEl.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="font-display text-2xl font-extrabold ${style.accent}">#${el.number}</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold border ${style.badge}">${el.family}</span>
+                </div>
+
+                <div class="my-auto text-center">
+                    <div class="w-28 h-28 mx-auto rounded-3xl bg-white shadow-md border border-slate-100 flex items-center justify-center mb-4">
+                        <span class="font-display text-6xl font-extrabold text-slate-900 tracking-tight">${el.symbol}</span>
+                    </div>
+                    <h3 class="font-display text-3xl font-bold text-slate-900">${el.name}</h3>
+                    <p class="text-xs font-medium text-slate-500 mt-1">${el.classification} • ${el.state} at room temp.</p>
+                </div>
+
+                <div class="flex items-center justify-between pt-3 border-t border-slate-200/70 text-xs">
+                    <span class="font-semibold ${isMastered ? 'text-emerald-600' : 'text-amber-600'}">
+                        ${isMastered ? '⭐ Mastered' : '📝 Need Practice'}
+                    </span>
+                    <span class="text-slate-500 font-medium flex items-center gap-1">
+                        Tap card to flip ↻
+                    </span>
+                </div>
+            `;
+
+            // Back Face
+            backEl.className = `absolute inset-0 backface-hidden rotate-y-180 rounded-3xl p-6 flex flex-col justify-between border-2 ${style.border} bg-white overflow-y-auto no-scrollbar`;
+            backEl.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-gradient-to-br ${style.gradient} text-white font-display font-bold flex items-center justify-center text-sm">
+                                ${el.symbol}
+                            </span>
+                            <div>
+                                <h4 class="font-display font-bold text-base text-slate-900">${el.number}. ${el.name}</h4>
+                                <span class="text-[11px] text-slate-500">${el.family}</span>
+                            </div>
+                        </div>
+                        ${renderShellDiagram(el.number)}
+                    </div>
+
+                    <!-- Key HK Year 9 Data Grid -->
+                    <div class="grid grid-cols-2 gap-2.5 my-3">
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">Electronic Config</span>
+                            <span class="font-display text-base font-extrabold text-indigo-600">${el.arrangement}</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">Relative Atomic Mass</span>
+                            <span class="font-display text-base font-extrabold text-slate-800">${el.mass}</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">Type</span>
+                            <span class="text-xs font-bold text-slate-800">${el.classification}</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">Room Temp State</span>
+                            <span class="text-xs font-bold text-slate-800">${el.state} (${el.boilingPoint}°C BP)</span>
+                        </div>
+                    </div>
+
+                    <!-- Everyday Uses & Fun Fact -->
+                    <div class="space-y-2 text-xs">
+                        <div class="bg-indigo-50/70 p-2.5 rounded-xl border border-indigo-100">
+                            <span class="font-bold text-indigo-900">🔬 Real-World Uses:</span>
+                            <p class="text-slate-700 mt-0.5 leading-relaxed">${el.uses}</p>
+                        </div>
+                        <div class="bg-amber-50/70 p-2.5 rounded-xl border border-amber-100">
+                            <span class="font-bold text-amber-900">💡 Exam & Lab Tip:</span>
+                            <p class="text-slate-700 mt-0.5 leading-relaxed">${el.funFact}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center text-[11px] text-slate-400 pt-2">
+                    Tap card to flip back ↺
+                </div>
+            `;
+
+            // Update Master Button
+            if (isMastered) {
+                masterBtn.className = "flex-1 py-3 px-4 rounded-2xl font-bold text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-2 bg-emerald-100 text-emerald-800 border border-emerald-300";
+                masterBtn.innerHTML = `<span>⭐ Mastered (Click to Unmark)</span>`;
+            } else {
+                masterBtn.className = "flex-1 py-3 px-4 rounded-2xl font-bold text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white";
+                masterBtn.innerHTML = `<span>✓ Mark as Mastered</span>`;
+            }
+
+            // Render Jump Dots
+            const dotsEl = document.getElementById('focus-dots');
+            dotsEl.innerHTML = list.map((item, idx) => {
+                const active = idx === focusIndex;
+                const done = masteredSet.has(item.number);
+                return `
+                    <button onclick="jumpFocusCard(${idx})" class="w-8 h-8 rounded-xl text-xs font-bold transition ${active ? 'bg-indigo-600 text-white scale-110 shadow' : done ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">
+                        ${item.symbol}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function flipFocusCard() {
+            SFX.flip();
+            focusFlipped = !focusFlipped;
+            const innerEl = document.getElementById('focus-card-inner');
+            if (focusFlipped) innerEl.classList.add('rotate-y-180');
+            else innerEl.classList.remove('rotate-y-180');
+        }
+
+        function prevFocusCard() {
+            SFX.click();
+            focusFlipped = false;
+            focusIndex--;
+            renderFocusCard();
+        }
+
+        function nextFocusCard() {
+            SFX.click();
+            focusFlipped = false;
+            focusIndex++;
+            renderFocusCard();
+        }
+
+        function jumpFocusCard(idx) {
+            SFX.click();
+            focusFlipped = false;
+            focusIndex = idx;
+            renderFocusCard();
+        }
+
+        function toggleMasterCurrentFocus() {
+            const list = getFilteredElements();
+            if (!list.length) return;
+            const el = list[focusIndex];
+            if (masteredSet.has(el.number)) {
+                SFX.click();
+                masteredSet.delete(el.number);
+            } else {
+                SFX.success();
+                masteredSet.add(el.number);
+            }
+            saveMastery();
+            renderFocusCard();
+        }
+
+        function renderGridCards() {
+            const container = document.getElementById('flashcard-grid-container');
+            const list = getFilteredElements();
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200">
+                    <p class="font-bold text-slate-700">No cards match this filter right now.</p>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(el => {
+                const style = FAMILY_STYLES[el.familyKey];
+                const isMastered = masteredSet.has(el.number);
+                return `
+                    <div class="perspective-1000 h-72">
+                        <div onclick="this.classList.toggle('rotate-y-180'); SFX.flip();" class="relative w-full h-full cursor-pointer transform-style-3d card-transition rounded-2xl shadow-md">
+                            <!-- Front -->
+                            <div class="absolute inset-0 backface-hidden rounded-2xl p-4 flex flex-col justify-between border-2 ${style.border} ${style.bg}">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-display font-extrabold text-lg ${style.accent}">${el.number}</span>
+                                    <button onclick="event.stopPropagation(); toggleMasterGrid(${el.number})" class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isMastered ? 'bg-emerald-500 text-white' : 'bg-white/80 text-slate-600 hover:bg-white'}">
+                                        ${isMastered ? '⭐ Mastered' : '☆ Practice'}
+                                    </button>
+                                </div>
+                                <div class="text-center my-auto">
+                                    <div class="font-display text-5xl font-extrabold text-slate-900 mb-1">${el.symbol}</div>
+                                    <div class="font-bold text-base text-slate-800">${el.name}</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">${el.family}</div>
+                                </div>
+                                <div class="text-center text-[11px] text-slate-500 font-medium">Tap to flip ↻</div>
+                            </div>
+
+                            <!-- Back -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl p-4 flex flex-col justify-between border-2 ${style.border} bg-white text-xs overflow-y-auto no-scrollbar">
+                                <div>
+                                    <div class="flex items-center justify-between border-b border-slate-100 pb-1.5 mb-2">
+                                        <span class="font-bold text-slate-900">${el.name} (${el.symbol})</span>
+                                        <span class="font-display font-bold text-indigo-600">Config: ${el.arrangement}</span>
+                                    </div>
+                                    <p class="text-slate-600 mb-1.5"><strong>Mass:</strong> ${el.mass} • <strong>State:</strong> ${el.state}</p>
+                                    <p class="text-slate-700 leading-snug mb-1.5"><strong>Use:</strong> ${el.uses}</p>
+                                    <p class="text-amber-800 bg-amber-50 p-1.5 rounded-lg leading-snug">${el.funFact}</p>
+                                </div>
+                                <div class="text-center text-[10px] text-slate-400 pt-1">Tap to flip back</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleMasterGrid(num) {
+            if (masteredSet.has(num)) {
+                SFX.click();
+                masteredSet.delete(num);
+            } else {
+                SFX.success();
+                masteredSet.add(num);
+            }
+            saveMastery();
+            renderGridCards();
+        }
+
+        /* ========================================================================
+           2. MEMORY MATCH GAME LOGIC
+        ======================================================================== */
+        let memoryInitialized = false;
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let totalPairs = 8;
+        let memoryMoves = 0;
+        let memorySeconds = 0;
+        let memoryTimerInterval = null;
+        let memoryLockBoard = false;
+
+        function initMemoryGame() {
+            memoryInitialized = true;
+            clearInterval(memoryTimerInterval);
+            totalPairs = parseInt(document.getElementById('memory-pairs-select').value, 10);
+            matchedPairs = 0;
+            memoryMoves = 0;
+            memorySeconds = 0;
+            flippedCards = [];
+            memoryLockBoard = false;
+
+            document.getElementById('memory-moves').textContent = '0';
+            document.getElementById('memory-timer').textContent = '00:00';
+            document.getElementById('memory-matches').textContent = `0/${totalPairs}`;
+            document.getElementById('memory-win-banner').classList.add('hidden');
+
+            // Pick random subset of elements
+            const chosenElements = [...ELEMENTS].sort(() => Math.random() - 0.5).slice(0, totalPairs);
+
+            // Create two matching cards per element: Type A (Symbol + Number), Type B (Name + Electronic Config + Clues)
+            const deck = [];
+            chosenElements.forEach(el => {
+                deck.push({
+                    pairId: el.number,
+                    type: 'symbol',
+                    element: el
+                });
+                deck.push({
+                    pairId: el.number,
+                    type: 'info',
+                    element: el
+                });
+            });
+
+            // Shuffle deck
+            memoryCards = deck.sort(() => Math.random() - 0.5);
+
+            // Render Grid
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = memoryCards.map((card, index) => {
+                const el = card.element;
+                const style = FAMILY_STYLES[el.familyKey];
+
+                const frontContent = card.type === 'symbol'
+                    ? `
+                        <span class="text-xs font-extrabold ${style.accent}">Atomic #${el.number}</span>
+                        <span class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 my-1">${el.symbol}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${style.badge}">${el.classification}</span>
+                    `
+                    : `
+                        <span class="font-display font-bold text-sm sm:text-base text-slate-900">${el.name}</span>
+                        <span class="px-2 py-0.5 my-1 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-xs">e⁻: ${el.arrangement}</span>
+                        <span class="text-[10px] sm:text-[11px] text-slate-600 line-clamp-2 leading-tight">${el.uses.split(',')[0]}</span>
+                    `;
+
+                return `
+                    <div class="perspective-1000 h-32 sm:h-36">
+                        <div id="mem-card-${index}" onclick="flipMemoryCard(${index})" class="relative w-full h-full cursor-pointer transform-style-3d card-transition rounded-2xl shadow-sm">
+                            <!-- Card Back (Face-down default) -->
+                            <div class="absolute inset-0 backface-hidden rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 border-2 border-indigo-400/50 flex flex-col items-center justify-center text-white p-2 hover:brightness-110 transition">
+                                <span class="text-2xl mb-1">⚛️</span>
+                                <span class="font-display text-[11px] font-bold tracking-wider uppercase opacity-80">Element Card</span>
+                            </div>
+
+                            <!-- Card Front (Revealed on flip) -->
+                            <div id="mem-card-face-${index}" class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-white border-2 ${style.border} p-2.5 flex flex-col items-center justify-center text-center">
+                                ${frontContent}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Start Timer
+            memoryTimerInterval = setInterval(() => {
+                memorySeconds++;
+                const mins = String(Math.floor(memorySeconds / 60)).padStart(2, '0');
+                const secs = String(memorySeconds % 60).padStart(2, '0');
+                document.getElementById('memory-timer').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function flipMemoryCard(index) {
+            if (memoryLockBoard) return;
+            const cardEl = document.getElementById(`mem-card-${index}`);
+            if (cardEl.classList.contains('rotate-y-180') || cardEl.dataset.matched === 'true') return;
+
+            SFX.flip();
+            cardEl.classList.add('rotate-y-180');
+            flippedCards.push({ index, card: memoryCards[index], el: cardEl });
+
+            if (flippedCards.length === 2) {
+                memoryMoves++;
+                document.getElementById('memory-moves').textContent = memoryMoves;
+                checkMemoryMatch();
+            }
+        }
+
+        function checkMemoryMatch() {
+            const [first, second] = flippedCards;
+            const isMatch = first.card.pairId === second.card.pairId;
+
+            if (isMatch) {
+                SFX.success();
+                first.el.dataset.matched = 'true';
+                second.el.dataset.matched = 'true';
+                document.getElementById(`mem-card-face-${first.index}`).classList.add('bg-emerald-50', 'border-emerald-400');
+                document.getElementById(`mem-card-face-${second.index}`).classList.add('bg-emerald-50', 'border-emerald-400');
+
+                matchedPairs++;
+                document.getElementById('memory-matches').textContent = `${matchedPairs}/${totalPairs}`;
+                flippedCards = [];
+
+                if (matchedPairs === totalPairs) {
+                    clearInterval(memoryTimerInterval);
+                    setTimeout(() => {
+                        SFX.win();
+                        const timeText = document.getElementById('memory-timer').textContent;
+                        document.getElementById('memory-win-stats').textContent = `You matched all ${totalPairs} elements in ${memoryMoves} moves (${timeText})!`;
+                        document.getElementById('memory-win-banner').classList.remove('hidden');
+                    }, 350);
+                }
+            } else {
+                memoryLockBoard = true;
+                setTimeout(() => {
+                    first.el.classList.remove('rotate-y-180');
+                    second.el.classList.remove('rotate-y-180');
+                    flippedCards = [];
+                    memoryLockBoard = false;
+                }, 950);
+            }
+        }
+
+        /* ========================================================================
+           3. ELEMENT BATTLE / TOP TRUMPS ("CHEMCLASH") LOGIC
+        ======================================================================== */
+        let battleInitialized = false;
+        let playerDeck = [];
+        let botDeck = [];
+        let tiePot = [];
+        let battleAwaitingNext = false;
+
+        function initBattleGame() {
+            battleInitialized = true;
+            const shuffled = [...ELEMENTS].sort(() => Math.random() - 0.5);
+            playerDeck = shuffled.slice(0, 5);
+            botDeck = shuffled.slice(5, 10);
+            tiePot = [];
+            battleAwaitingNext = false;
+
+            document.getElementById('battle-result-bar').classList.add('hidden');
+            renderBattleState();
+        }
+
+        function renderBattleState(revealedStatKey = null) {
+            document.getElementById('battle-player-count').textContent = playerDeck.length;
+            document.getElementById('battle-bot-count').textContent = botDeck.length;
+
+            const tieBadge = document.getElementById('battle-tie-pot');
+            if (tiePot.length > 0) {
+                tieBadge.classList.remove('hidden');
+                tieBadge.textContent = `Tie Pot: ${tiePot.length} cards`;
+            } else {
+                tieBadge.classList.add('hidden');
+            }
+
+            // Check Game Over
+            if (playerDeck.length === 0 || botDeck.length === 0) {
+                const playerWon = botDeck.length === 0;
+                SFX.win();
+                document.getElementById('battle-status-badge').textContent = playerWon ? "🏆 Renee Wins the Match!" : "🤖 Lab Bot Wins!";
+                document.getElementById('battle-status-badge').className = playerWon
+                    ? "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800"
+                    : "px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+
+                document.getElementById('battle-result-bar').classList.remove('hidden');
+                document.getElementById('battle-result-text').textContent = playerWon
+                    ? "🎉 Victory! You collected all 10 element cards!"
+                    : "Good battle! The Lab Bot collected all 10 cards. Want a rematch?";
+                document.getElementById('battle-next-btn').textContent = "Play Again ↻";
+                document.getElementById('battle-next-btn').onclick = initBattleGame;
+                return;
+            }
+
+            const pCard = playerDeck[0];
+            const bCard = botDeck[0];
+
+            // Render Player Card
+            document.getElementById('battle-player-card').innerHTML = buildTopTrumpsCard(pCard, true, revealedStatKey);
+
+            // Render Bot Card (hidden if no stat chosen yet)
+            if (!revealedStatKey) {
+                document.getElementById('battle-bot-hint').textContent = "Hidden until you choose";
+                document.getElementById('battle-bot-card').innerHTML = `
+                    <div class="h-full min-h-[340px] rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 p-6 flex flex-col items-center justify-center text-center text-white shadow-lg">
+                        <div class="w-20 h-20 rounded-2xl bg-white/10 flex items-center justify-center text-4xl mb-4 animate-pulse">🤖</div>
+                        <h4 class="font-display text-xl font-bold mb-1">Mystery Element</h4>
+                        <p class="text-xs text-slate-400 max-w-xs">Select your strongest stat on the left card to reveal the Lab Bot's element!</p>
+                    </div>
+                `;
+            } else {
+                document.getElementById('battle-bot-hint').textContent = "Revealed!";
+                document.getElementById('battle-bot-card').innerHTML = buildTopTrumpsCard(bCard, false, revealedStatKey);
+            }
+        }
+
+        function buildTopTrumpsCard(el, isInteractive, highlightedStat) {
+            const style = FAMILY_STYLES[el.familyKey];
+            const stats = [
+                { key: 'number', label: 'Atomic Number', value: el.number, display: `#${el.number}` },
+                { key: 'mass', label: 'Atomic Mass', value: el.mass, display: `${el.mass}` },
+                { key: 'boilingPoint', label: 'Boiling Point', value: el.boilingPoint, display: `${el.boilingPoint}°C` },
+                { key: 'valenceElectrons', label: 'Outer Shell e⁻', value: el.valenceElectrons, display: `${el.valenceElectrons} e⁻ (${el.arrangement})` }
+            ];
+
+            const statRowsHTML = stats.map(st => {
+                const isSelected = highlightedStat === st.key;
+                const rowClass = isInteractive && !battleAwaitingNext
+                    ? "hover:bg-indigo-600 hover:text-white cursor-pointer border-slate-200 bg-white text-slate-800"
+                    : isSelected
+                        ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                        : "bg-white/80 text-slate-700 border-slate-200";
+
+                const clickAttr = isInteractive && !battleAwaitingNext ? `onclick="playBattleStat('${st.key}')"` : '';
+
+                return `
+                    <button ${clickAttr} class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left transition ${rowClass}">
+                        <span class="text-xs font-semibold opacity-90">${st.label}</span>
+                        <span class="font-display font-bold text-sm">${st.display}</span>
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="rounded-3xl border-2 ${style.border} ${style.bg} p-5 shadow-lg flex flex-col justify-between h-full animate-pop-in">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${style.gradient} text-white font-display text-2xl font-extrabold flex items-center justify-center shadow">
+                                ${el.symbol}
+                            </div>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-slate-900">${el.name}</h3>
+                                <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${style.badge}">${el.family}</span>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500">${el.state}</span>
+                    </div>
+
+                    <div class="space-y-2">
+                        ${statRowsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function playBattleStat(statKey) {
+            if (battleAwaitingNext) return;
+            battleAwaitingNext = true;
+
+            const pCard = playerDeck[0];
+            const bCard = botDeck[0];
+            const pVal = pCard[statKey];
+            const bVal = bCard[statKey];
+
+            renderBattleState(statKey);
+
+            const resultBar = document.getElementById('battle-result-bar');
+            const resultText = document.getElementById('battle-result-text');
+            const statusBadge = document.getElementById('battle-status-badge');
+            const nextBtn = document.getElementById('battle-next-btn');
+
+            nextBtn.textContent = "Next Round →";
+            nextBtn.onclick = nextBattleRound;
+            resultBar.classList.remove('hidden');
+
+            if (pVal > bVal) {
+                SFX.success();
+                statusBadge.textContent = "✅ Round Won!";
+                statusBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+                resultText.innerHTML = `<span class="text-emerald-600">You win!</span> ${pCard.name} (${pVal}) beats ${bCard.name} (${bVal})!`;
+                // Collect both cards + any tie pot
+                playerDeck.shift();
+                botDeck.shift();
+                playerDeck.push(pCard, bCard, ...tiePot);
+                tiePot = [];
+            } else if (bVal > pVal) {
+                SFX.error();
+                statusBadge.textContent = "❌ Bot Won Round";
+                statusBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+                resultText.innerHTML = `<span class="text-rose-600">Lab Bot wins!</span> ${bCard.name} (${bVal}) beats ${pCard.name} (${pVal}).`;
+                playerDeck.shift();
+                botDeck.shift();
+                botDeck.push(bCard, pCard, ...tiePot);
+                tiePot = [];
+            } else {
+                SFX.flip();
+                statusBadge.textContent = "⚖️ Draw!";
+                statusBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+                resultText.innerHTML = `<span class="text-amber-600">It's a tie!</span> Both cards go into the Tie Pot for the next winner!`;
+                playerDeck.shift();
+                botDeck.shift();
+                tiePot.push(pCard, bCard);
+            }
+        }
+
+        function nextBattleRound() {
+            SFX.click();
+            battleAwaitingNext = false;
+            document.getElementById('battle-result-bar').classList.add('hidden');
+            document.getElementById('battle-status-badge').textContent = "Your Turn: Pick a Stat!";
+            document.getElementById('battle-status-badge').className = "px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800";
+            renderBattleState(null);
+        }
+
+        /* ========================================================================
+           4. QUICK QUIZ / CLUE CHALLENGE LOGIC
+        ======================================================================== */
+        let quizInitialized = false;
+        let quizScore = 0;
+        let quizStreak = 0;
+        let quizQuestionNum = 1;
+        let currentQuizTarget = null;
+        let quizAnswered = false;
+
+        function initQuizGame() {
+            quizInitialized = true;
+            quizScore = 0;
+            quizStreak = 0;
+            quizQuestionNum = 1;
+            updateQuizHeader();
+            generateQuizQuestion();
+        }
+
+        function updateQuizHeader() {
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-streak').textContent = quizStreak;
+            document.getElementById('quiz-q-num').textContent = quizQuestionNum;
+        }
+
+        function generateQuizQuestion() {
+            quizAnswered = false;
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+
+            // Pick target element and 3 distractors
+            const shuffled = [...ELEMENTS].sort(() => Math.random() - 0.5);
+            currentQuizTarget = shuffled[0];
+            const options = shuffled.slice(0, 4).sort(() => Math.random() - 0.5);
+
+            // Generate a varied HK Year 9 clue type
+            const clueTypes = [
+                {
+                    tag: "Electronic Arrangement",
+                    text: `"My atoms have an electronic arrangement of ${currentQuizTarget.arrangement}."`
+                },
+                {
+                    tag: "Everyday Application",
+                    text: `"${currentQuizTarget.uses}"`
+                },
+                {
+                    tag: "Lab & Science Clue",
+                    text: `"${currentQuizTarget.funFact}"`
+                },
+                {
+                    tag: "Periodic Table Identity",
+                    text: `"I have atomic number ${currentQuizTarget.number}, relative atomic mass ${currentQuizTarget.mass}, and I am a ${currentQuizTarget.family.toLowerCase()}."`
+                }
+            ];
+
+            const chosenClue = clueTypes[Math.floor(Math.random() * clueTypes.length)];
+            document.getElementById('quiz-category-tag').textContent = chosenClue.tag;
+            document.getElementById('quiz-clue-text').textContent = chosenClue.text;
+
+            // Render 4 Option Cards
+            const grid = document.getElementById('quiz-options-grid');
+            grid.innerHTML = options.map(el => {
+                const style = FAMILY_STYLES[el.familyKey];
+                return `
+                    <button id="quiz-opt-${el.number}" onclick="submitQuizAnswer(${el.number})" class="rounded-2xl border-2 ${style.border} bg-white hover:bg-slate-50 p-4 flex flex-col items-center text-center shadow-sm transition transform hover:-translate-y-1 active:scale-95">
+                        <span class="text-xs font-extrabold ${style.accent} mb-1">#${el.number}</span>
+                        <span class="font-display text-4xl font-extrabold text-slate-900 mb-1">${el.symbol}</span>
+                        <span class="font-bold text-sm text-slate-800">${el.name}</span>
+                        <span class="mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${style.badge}">${el.family}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function submitQuizAnswer(selectedNumber) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const isCorrect = selectedNumber === currentQuizTarget.number;
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            const feedbackIcon = document.getElementById('quiz-feedback-icon');
+            const feedbackTitle = document.getElementById('quiz-feedback-title');
+            const feedbackExp = document.getElementById('quiz-feedback-explanation');
+
+            // Highlight chosen & correct option buttons
+            const selectedBtn = document.getElementById(`quiz-opt-${selectedNumber}`);
+            const correctBtn = document.getElementById(`quiz-opt-${currentQuizTarget.number}`);
+
+            correctBtn.classList.remove('bg-white', 'hover:bg-slate-50');
+            correctBtn.classList.add('bg-emerald-50', 'border-emerald-500', 'ring-2', 'ring-emerald-300');
+
+            if (isCorrect) {
+                SFX.success();
+                quizStreak++;
+                const bonus = quizStreak >= 3 ? 15 : 10;
+                quizScore += bonus;
+
+                feedbackBox.className = "rounded-2xl p-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-950 animate-pop-in";
+                feedbackIcon.textContent = "🎉";
+                feedbackTitle.textContent = quizStreak >= 3
+                    ? `Amazing Streak (${quizStreak}x)! +${bonus} pts`
+                    : `Spot on, Renee! +${bonus} pts`;
+            } else {
+                SFX.error();
+                quizStreak = 0;
+                selectedBtn.classList.remove('bg-white', 'hover:bg-slate-50');
+                selectedBtn.classList.add('bg-rose-50', 'border-rose-500');
+
+                feedbackBox.className = "rounded-2xl p-5 border-2 border-rose-300 bg-rose-50 text-rose-950 animate-pop-in";
+                feedbackIcon.textContent = "🧪";
+                feedbackTitle.textContent = `Not quite! That was ${currentQuizTarget.name} (${currentQuizTarget.symbol}).`;
+            }
+
+            feedbackExp.innerHTML = `<strong>${currentQuizTarget.name} (#${currentQuizTarget.number})</strong> has electronic arrangement <strong>${currentQuizTarget.arrangement}</strong> and is a <strong>${currentQuizTarget.family}</strong>. ${currentQuizTarget.funFact}`;
+            feedbackBox.classList.remove('hidden');
+            updateQuizHeader();
+        }
+
+        function nextQuizQuestion() {
+            SFX.click();
+            quizQuestionNum++;
+            updateQuizHeader();
+            generateQuizQuestion();
+        }
+
+        /* ========================================================================
+           INITIALIZATION ON WINDOW LOAD
+        ======================================================================== */
+        window.onload = function () {
+            updateMasteryUI();
+            renderFocusCard();
+        };
+    </script>
+</body>
+</html>
